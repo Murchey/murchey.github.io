@@ -7,6 +7,7 @@ export interface ArticleMeta {
   date: string
   tags: string[]
   readTime: string
+  projectUrl?: string
 }
 
 export interface Article extends ArticleMeta {
@@ -52,7 +53,8 @@ function parseFrontmatter(content: string): {
         trimmedKey === 'title' ||
         trimmedKey === 'description' ||
         trimmedKey === 'date' ||
-        trimmedKey === 'readTime'
+        trimmedKey === 'readTime' ||
+        trimmedKey === 'projectUrl'
       ) {
         ;(meta as Record<string, string>)[trimmedKey] = value
       }
@@ -102,6 +104,7 @@ export async function loadArticles(): Promise<Article[]> {
       date,
       tags,
       readTime,
+      projectUrl: meta.projectUrl,
       content: body,
       html: marked(body) as string,
     })

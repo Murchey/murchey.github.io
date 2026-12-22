@@ -96,7 +96,8 @@ function goBack() {
               感谢阅读，欢迎交流讨论
             </p>
             <a
-              :href="`https://github.com/Murchey/${articleId}`"
+              v-if="article.projectUrl"
+              :href="article.projectUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -125,67 +126,152 @@ function goBack() {
 
 <style scoped>
 .article-content :deep(h2) {
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
+  margin-top: 3rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.6rem;
   font-weight: 700;
-  color: hsl(var(--foreground));
+  line-height: 1.35;
+  color: var(--foreground);
 }
 
 .article-content :deep(h3) {
-  margin-top: 1.5rem;
-  margin-bottom: 0.75rem;
+  margin-top: 2rem;
+  margin-bottom: 0.9rem;
   font-size: 1.25rem;
   font-weight: 600;
-  color: hsl(var(--foreground));
+  line-height: 1.45;
+  color: var(--foreground);
 }
 
 .article-content :deep(p) {
   margin-bottom: 1rem;
-  line-height: 1.8;
-  color: hsl(var(--muted-foreground));
+  line-height: 1.85;
+  color: var(--muted-foreground);
 }
 
 .article-content :deep(strong) {
   font-weight: 600;
-  color: hsl(var(--foreground));
+  color: var(--foreground);
+}
+
+.article-content :deep(a) {
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .article-content :deep(code) {
-  background: hsl(var(--muted));
   padding: 0.125rem 0.375rem;
-  border-radius: 0.25rem;
-  font-size: 0.875rem;
+  border-radius: 0.35rem;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.875em;
+}
+
+.article-content :deep(ul),
+.article-content :deep(ol) {
+  margin: 0.75rem 0 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.article-content :deep(ul) {
+  list-style: disc;
+}
+
+.article-content :deep(ol) {
+  list-style: decimal;
 }
 
 .article-content :deep(li) {
-  margin-bottom: 0.5rem;
-  padding-left: 1rem;
-  position: relative;
-  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.55rem;
+  padding-left: 0.25rem;
+  line-height: 1.8;
+  color: var(--muted-foreground);
 }
 
-.article-content :deep(li)::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  color: hsl(var(--primary));
+.article-content :deep(li::marker) {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.article-content :deep(li > p) {
+  margin-bottom: 0.5rem;
+}
+
+.article-content :deep(blockquote) {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.2rem;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--muted);
+  background: color-mix(in oklab, var(--primary) 8%, var(--muted));
+  color: var(--muted-foreground);
+}
+
+.article-content :deep(blockquote p) {
+  margin-bottom: 0;
+  color: inherit;
+}
+
+.article-content :deep(blockquote strong) {
+  color: var(--foreground);
+}
+
+.article-content :deep(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 12px 32px -20px rgb(0 0 0 / 0.45);
+}
+
+.article-content :deep(hr) {
+  margin: 2rem 0;
+  border-color: var(--border);
 }
 
 .article-content :deep(table) {
   width: 100%;
   border-collapse: collapse;
-  margin: 1rem 0;
+  margin: 1.25rem 0;
   font-size: 0.875rem;
 }
 
+.article-content :deep(th),
 .article-content :deep(td) {
   padding: 0.75rem;
-  border: 1px solid hsl(var(--border));
-  color: hsl(var(--muted-foreground));
+  border: 1px solid var(--border);
+  text-align: left;
+  color: var(--muted-foreground);
+}
+
+.article-content :deep(th) {
+  color: var(--foreground);
+  font-weight: 600;
 }
 
 .article-content :deep(tr:nth-child(even)) {
-  background: hsl(var(--muted));
+  background: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .article-content :deep(h2) {
+    margin-top: 2.5rem;
+    font-size: 1.4rem;
+  }
+
+  .article-content :deep(h3) {
+    font-size: 1.15rem;
+  }
+
+  .article-content :deep(img) {
+    margin: 1rem auto 1.5rem;
+  }
 }
 </style>
