@@ -171,6 +171,47 @@ function goBack() {
   font-size: 0.875em;
 }
 
+.article-content :deep(pre) {
+  max-width: 100%;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  background: color-mix(in oklab, var(--muted) 65%, var(--card));
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.article-content :deep(pre code) {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.article-content :deep(pre code.language-text),
+.article-content :deep(pre code.language-txt),
+.article-content :deep(pre code.language-plaintext) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .article-content :deep(ul),
 .article-content :deep(ol) {
   margin: 0.75rem 0 1.25rem;
@@ -272,6 +313,12 @@ function goBack() {
 
   .article-content :deep(img) {
     margin: 1rem auto 1.5rem;
+  }
+
+  .article-content :deep(pre) {
+    margin: 1rem 0 1.25rem;
+    padding: 0.85rem 0.9rem;
+    font-size: 0.85rem;
   }
 }
 </style>
