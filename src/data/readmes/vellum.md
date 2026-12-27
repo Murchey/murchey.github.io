@@ -119,6 +119,24 @@ flutter build appbundle --release
 
 说明：当前 release 仍使用 debug 签名，便于自测；上架前请配置正式 keystore。
 
+**但 debug 签名也不是随便哪个都行。** Android 的 debug key 是构建机上「第一次构建时现场生成」
+的，所以 GitHub 的每个 runner 拿到的都是**不同**的密钥。用新密钥签出的包无法覆盖安装到用旧密钥
+签出的包上，读者更新时只会看到「应用未安装」——为了让从 GitHub 下载的人能持续更新，必须把同一份
+debug keystore 固定下来：
+
+1. 取本机（也就是历史 release 用的那份）密钥，转成一行 base64：
+   ```bat
+   certutil -encodehex -f "%USERPROFILE%\.android\debug.keystore" keystore.b64 0x40000001
+   :: 或 Git Bash： base64 -w0 ~/.android/debug.keystore > keystore.b64
+   ```
+2. 仓库 **Settings → Secrets and variables → Actions → New repository secret**，名字填
+   `VELLUM_DEBUG_KEYSTORE_BASE64`，值粘贴上一步的内容。
+3. 之后每次发版，工作流会先还原这份密钥再构建；日志里的
+   `Report the signing certificate` 步骤会打印实际签名证书的 SHA-256，可用来核对。
+
+如果没配这个 secret，工作流仍会出包（不至于卡死手工发版），但会在日志里打一条警告，并且
+**已有安装无法覆盖更新**。
+
 ### 更新包命名
 
 应用内更新按机型架构区分安装包，文件名必须是 `Vellum-V<版本>-<abi>.apk`：
@@ -132,14 +150,36 @@ flutter build appbundle --release
 
 应用会读取设备的 `SUPPORTED_ABIS`，把匹配的包排到最前并标「推荐」；装错架构系统会提示「应用未安装」。
 
-版本号以 `pubspec.yaml` 的 `version` 为准，与设置页「当前版本」一致。
+版本号以 `pubspec.yaml` 的 `version` 为准，与设置页「当前版本」一致。`version` 形如
+`1.1.0+16`：前面的 `1.1.0` 是 versionName，「当前版本」与更新比较都取它；后面的 `16` 是
+versionCode，**必须随每次发版递增**，否则 Android 会按降级安装拒绝（用户看到「应用未安装」）。
+CI 直接读这里的 `+N`，不再用 Actions 的 run number（它按仓库计数，和版本号没有关系）。
+
+应用内更新的默认仓库是 `github.com/niriko-mu/Vellum`，也就是本仓库 Release 所在位置。可在
+设置 → 更新仓库 改成 `owner/repo`、`github.com/owner/repo` 或 `gitee.com/owner/repo`。
 
 ### CI / 发布
 
 | 工作流 | 触发 | 作用 |
 |--------|------|------|
-| `.github/workflows/build.yml` | 手动 | 测试 + 构建 APK/AAB |
+| `.github/workflows/build.yml` | 手动 | 选架构打包，可选存草稿 / 发 Release / 打 tag |
 | `.github/workflows/release.yml` | 手动或推送 `v*` tag | 打 tag、按 ABI 构建并发布 GitHub Release |
+
+CI 固定使用 Flutter 3.44.9（`build.yml` 与 `release.yml` 里的 `flutter-version`）。别改回 `channel: stable`：上游一旦发新版，`package:flutter/cupertino.dart` 这类导入会被标成弃用（info 级），而 `flutter analyze` 默认把 info 当失败，打包会直接卡在 Analyze 一步。升级 Flutter 时同时改这两处，并在本地跑一遍 `flutter analyze && flutter test`。
+
+手动打包：**Actions → Build → Run workflow**。
+
+| 输入 | 说明 |
+|------|------|
+| 构建类型 | `apk` / `appbundle` / `both` |
+| ABI 架构 | `arm64-v8a`、`armeabi-v7a`、`x86_64`、`universal`，或 `all`（三个架构 + 通用包） |
+| GitHub Release | `none` 只上传构建产物；`draft` 存草稿；`publish` 正式发布 |
+| tag | 留空则用 `v` + pubspec 版本；草稿允许与版本不一致，正式发布必须一致 |
+| create_tag | 额外创建并推送 git tag（用 `GITHUB_TOKEN` 推送不会再次触发 release.yml） |
+| prerelease | 标记为预发布（仅 `publish` 生效） |
+| skip_tests | 跳过 analyze 与测试 |
+
+产物在运行页面的 Artifacts 里下载（`vellum-build-<run>`），文件名已归一化成 `Vellum-V<版本>-<abi>.apk`，可以直接拖进 Release 或手动安装。
 
 Release 会产出 3 个按 ABI 拆分的 APK（`--split-per-abi`）加 1 个 universal 包，并统一重命名为上表的名字。
 

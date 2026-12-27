@@ -7,6 +7,16 @@
 
 > 纯 Cupertino（iOS 风格）UI，仅适配 Android。
 
+## ⭐ Star 趋势
+
+<p align="center">
+  <a href="https://star-history.com/#Murchey/AiChatApp&amp;Date">
+    <img width="720" alt="AiChat Star 趋势图" src="https://api.star-history.com/svg?repos=Murchey/AiChatApp&amp;type=Date">
+  </a>
+</p>
+
+> 图表由 [star-history.com](https://star-history.com) 基于 GitHub 实时数据生成，会随 Star 数自动更新；点击图片可查看交互式完整版本。
+
 ---
 
 ## 声明
@@ -1362,6 +1372,12 @@ flutter pub get
 flutter build apk --release --split-per-abi
 # 产物位于 build\app\outputs\flutter-apk\
 ```
+
+### GitHub Actions 打包
+
+仓库内置 [GitHub Actions 工作流](.github/workflows/android-apk.yml)（Android APK），可在 Actions 页面手动触发 release（默认，按 ABI 拆分）或 debug 构建，并创建/更新 GitHub Release 草稿或正式发布。当前 release 与 debug 共用仓库内公开的 `signing/public-debug.keystore`，无需额外 Secrets 即可在线构建 release 包。
+
+**请认准发布渠道，而不是签名**：密钥公开，任何人都能签出同包名、同签名的安装包，签名相同不能证明安装包可信；请只从官方 Release 渠道下载并核对 `SHA256SUMS`。完整用法、版本规则与签名说明见 [.github/RELEASING.md](.github/RELEASING.md)。
 
 ---
 
