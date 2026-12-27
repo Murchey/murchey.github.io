@@ -8,11 +8,9 @@ const icpBeian = __ICP_BEIAN__
 const icpPolice = __ICP_POLICE__
 
 const links = [
-  { name: '项目', path: '/projects' },
-  { name: '应用下载', path: '/downloads' },
   { name: '文章', path: '/articles' },
+  { name: '项目', path: '/projects' },
   { name: '关于', path: '/about' },
-  { name: '联系', path: '/contact' },
 ]
 
 const socialLinks = [
@@ -22,37 +20,37 @@ const socialLinks = [
 </script>
 
 <template>
-  <footer class="border-t border-white/[0.06] bg-background/60 backdrop-blur-2xl saturate-150">
-    <div class="mx-auto max-w-5xl px-4 py-12">
-      <div class="flex flex-col items-center gap-6 md:flex-row md:justify-between">
-        <div class="text-center md:text-left">
-          <router-link to="/" class="text-lg font-semibold tracking-tight text-foreground">
+  <footer class="border-t border-border bg-background">
+    <div class="container-page py-10">
+      <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+        <div>
+          <router-link to="/" class="text-base font-bold tracking-tight text-foreground">
             Murchey
           </router-link>
-          <p class="mt-1 text-sm text-muted-foreground">
-            用代码构建世界，用设计诠释美好。
+          <p class="mt-1.5 max-w-xs text-sm leading-relaxed text-muted">
+            记录关于 AI 办公、软件设计与开发实践的思考，展示持续构建的项目。
           </p>
         </div>
 
-        <div class="flex items-center gap-6">
+        <div class="flex items-center gap-5">
           <router-link
             v-for="link in links"
             :key="link.path"
             :to="link.path"
-            class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            class="text-sm text-muted transition-colors hover:text-foreground"
           >
             {{ link.name }}
           </router-link>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1">
           <a
             v-for="social in socialLinks"
             :key="social.label"
             :href="social.href"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            class="icon-btn"
             :aria-label="social.label"
           >
             <component :is="social.icon" class="h-4 w-4" />
@@ -60,11 +58,9 @@ const socialLinks = [
         </div>
       </div>
 
-      <div class="mt-8 border-t border-border/30 pt-6 text-center">
-        <p class="text-xs text-muted-foreground">
-          &copy; {{ currentYear }} Murchey. All rights reserved.
-        </p>
-        <div class="mt-2 flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
+      <div class="mt-8 flex flex-col gap-2 border-t border-separator pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>&copy; {{ currentYear }} Murchey. All rights reserved.</p>
+        <div class="flex flex-wrap items-center gap-3">
           <a
             v-if="icpBeian"
             href="https://beian.miit.gov.cn/"

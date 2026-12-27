@@ -1,115 +1,63 @@
-# Murchey 的个人博客
+# Murchey · 文章与项目
 
-这是一个使用 Vue 3 + TypeScript、Inspira UI 组件和 Tailwind CSS v4 构建的个人博客网站。
+使用 Vue 3、TypeScript、Tailwind CSS v4 构建的个人站点，视觉采用 HeroUI 主题结构搭配 GitHub Primer 风格的中性冷灰配色。站点以文章阅读和项目展示为核心。
 
-## 项目特点
+## 特点
 
-- 使用 Vue 3 Composition API + TypeScript
-- 集成 Inspira UI 组件（极光背景、3D 卡片、聚光灯卡片、数字滚动等）
-- 使用 Motion Vue 实现流畅动画
-- 响应式设计，完美支持移动端
-- 支持深色/浅色模式切换
-- 使用 Lucide 图标库
+- **文章阅读**：文章列表支持按标签筛选；文章页提供阅读进度条、目录（桌面端侧栏 / 移动端折叠）、较新与较早文章导航。
+- **项目展示**：成品项目卡片、项目详情页（核心特性 + README 文档渲染）、更多 GitHub 开源仓库。
+- **GitHub 风格配色**：亮色冷灰画布 + 白色卡片 + GitHub 蓝强调，暗色深灰蓝画布；4px 小圆角与细描边，支持深色 / 浅色切换。
+- 响应式布局，适配桌面与移动端。
+- 备案号在构建时从本地 `beian.json` 读取（不入库）。
 
 ## 快速开始
 
-### 安装依赖
-
 ```bash
 npm install
+npm run dev      # 开发
+npm run build    # 类型检查 + 生产构建
+npm run preview  # 预览构建产物
 ```
 
-### 启动开发服务器
-
-```bash
-npm run dev
-```
-
-### 构建生产版本
-
-```bash
-npm run build
-```
-
-### 预览生产版本
-
-```bash
-npm run preview
-```
-
-## 项目结构
+## 目录结构
 
 ```
 ├── public/                     # 静态资源
 ├── src/
-│   ├── assets/
-│   │   └── main.css           # 全局样式与 Tailwind CSS 配置
+│   ├── assets/main.css         # HeroUI 主题结构与 GitHub 风格配色 token、Tailwind 配置与正文排版
 │   ├── components/
-│   │   ├── inspira/           # Inspira UI 组件
-│   │   │   ├── AuroraBackground.vue
-│   │   │   ├── BentoGrid.vue
-│   │   │   ├── BentoGridItem.vue
-│   │   │   ├── BorderBeam.vue
-│   │   │   ├── CardSpotlight.vue
-│   │   │   ├── LetterPullup.vue
-│   │   │   └── NumberTicker.vue
-│   │   ├── Navbar.vue         # 导航栏
-│   │   └── Footer.vue         # 页脚
+│   │   ├── Navbar.vue          # 顶部导航
+│   │   ├── Footer.vue          # 页脚（含备案号）
+│   │   ├── ProjectCard.vue     # 项目卡片
+│   │   └── ProjectIcon.vue     # 项目图标映射
+│   ├── data/
+│   │   ├── *.md                # 文章（frontmatter + Markdown）
+│   │   ├── projects.ts         # 项目数据
+│   │   └── readmes/            # 各项目 README
 │   ├── lib/
-│   │   └── utils.ts           # 工具函数
-│   ├── router/
-│   │   └── index.ts           # 路由配置
+│   │   ├── markdown.ts         # 文章解析、目录生成
+│   │   └── github.ts           # GitHub 仓库信息
+│   ├── router/index.ts         # 路由（/、/articles、/projects、/about）
 │   ├── views/
-│   │   ├── Home.vue           # 首页（极光背景 + 数字滚动）
-│   │   ├── Projects.vue       # 项目展示页（聚光灯卡片 + 边框光束）
-│   │   ├── About.vue          # 关于页面（技能进度条 + 工作经历）
-│   │   └── Contact.vue        # 联系页面（表单 + 联系方式）
-│   ├── App.vue                # 主组件
-│   └── main.ts                # 入口文件
-├── index.html                  # HTML 模板
-├── package.json                # 项目配置
-├── tsconfig.json               # TypeScript 配置
-└── vite.config.ts              # Vite 配置
+│   │   ├── Home.vue            # 首页：最新文章 + 精选项目
+│   │   ├── Articles.vue        # 文章列表
+│   │   ├── ArticleDetail.vue   # 文章阅读页
+│   │   ├── Projects.vue        # 项目展示
+│   │   ├── ProjectDetail.vue   # 项目详情（README）
+│   │   └── About.vue           # 关于（精简）
+│   ├── App.vue
+│   └── main.ts
+├── index.html
+└── vite.config.ts
 ```
 
-## 使用的 Inspira UI 组件
+## 迁移说明
 
-| 组件 | 说明 | 使用页面 |
-|------|------|----------|
-| AuroraBackground | 极光背景动画 | 首页 Hero 区域 |
-| LetterPullup | 字符逐个上提动画 | 首页标题 |
-| NumberTicker | 数字滚动动画 | 首页/关于页数据展示 |
-| BentoGrid | 网格布局 | 首页功能展示 |
-| CardSpotlight | 聚光灯卡片效果 | 项目页/关于页 |
-| BorderBeam | 边框光束动画 | 首页 CTA/项目卡片 |
+- 原 Inspira UI 组件（`src/components/inspira/`）与下载页已移除。
+- 旧地址 `/downloads` 重定向到 `/projects`，`/app/:id` 重定向到 `/projects/:id`，`/contact` 重定向到 `/about`。
+- 文章 Markdown（`src/data/*.md`）不纳入仓库，只保存在本机与服务器，构建前需确保文件到位。
+- 备案号：在项目根目录放置 `beian.json`（已在 `.gitignore` 中忽略）：
 
-## 自定义配置
-
-### 修改主题颜色
-
-编辑 `src/assets/main.css` 文件中的 CSS 变量来修改主题颜色。
-
-### 添加新页面
-
-1. 在 `src/views/` 目录中创建新的 Vue 组件
-2. 在 `src/router/index.ts` 中添加路由配置
-3. 在 `src/components/Navbar.vue` 中添加导航链接
-
-### 添加 Inspira UI 组件
-
-访问 [Inspira UI 文档](https://inspira-ui.com/docs/en/components) 选择组件，通过注册表安装或手动复制代码到 `src/components/inspira/` 目录。
-
-## 技术栈
-
-- [Vue 3](https://vuejs.org/)
-- [Vite](https://vitejs.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Vue Router](https://router.vuejs.org/)
-- [Tailwind CSS v4](https://tailwindcss.com/)
-- [Inspira UI](https://inspira-ui.com/)
-- [Motion Vue](https://motion.dev/docs/vue)
-- [Lucide Icons](https://lucide.dev/)
-
-## 许可证
-
-MIT
+```json
+{ "icp": "ICP 备案号", "police": "公安备案号" }
+```

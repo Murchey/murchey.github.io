@@ -1,10 +1,13 @@
 /**
- * 应用下载页的数据配置。
- * 新增一个应用时，只需在 apps 数组里追加一项即可。
+ * 项目展示数据。
+ * 新增一个项目时，只需在 projects 数组里追加一项即可。
+ *
+ * 发布入口统一指向代码托管平台的 Releases；Gitee 使用 /releases/latest，
+ * 发布新版本后按钮自动指向最新一版。
  */
 
-/** 单条下载链接 */
-export interface DownloadLink {
+/** 单条发布链接 */
+export interface ProjectLink {
   /** 来源名称，如「GitHub Releases」「Gitee Releases」 */
   label: string
   /** 下载地址 */
@@ -15,22 +18,8 @@ export interface DownloadLink {
   type?: 'github' | 'gitee' | 'cloud' | 'official' | 'mirror'
 }
 
-/** 服务器上的应用安装包（直链下载） */
-export interface AppPackage {
-  /** 平台，如 Android、Android · arm64-v8a */
-  platform: string
-  /** 安装包文件名或相对路径（相对于 downloadServer.baseUrl），也可以写完整 URL */
-  file: string
-  /** 安装包版本，可选，默认使用应用的 version */
-  version?: string
-  /** 安装包大小，如「约 32 MB」，可选 */
-  size?: string
-  /** SHA-256 校验和，可选，填写后页面提供一键复制 */
-  sha256?: string
-}
-
-/** 一个成品应用 */
-export interface AppItem {
+/** 一个成品项目 */
+export interface ProjectItem {
   /** 唯一标识 */
   id: string
   /** 应用名称 */
@@ -53,30 +42,13 @@ export interface AppItem {
   features: string[]
   /** 标签 */
   tags: string[]
-  /** 不同来源的下载链接 */
-  links: DownloadLink[]
-  /** 服务器上的安装包直链，可选 */
-  packages?: AppPackage[]
+  /** 不同来源的发布链接 */
+  links: ProjectLink[]
   /** 源码仓库地址，可选 */
   repo?: string
 }
 
-/**
- * 安装包托管服务器配置。
- * 本地直链的安装包放在云服务器 /home/ubuntu/blog-app-installers/ 下，
- * 由 Nginx 的 ^~ /installers/ location 直接对外提供。
- */
-export const downloadServer = {
-  baseUrl: 'https://murchey.top/installers',
-}
-
-/** 拼接安装包下载地址 */
-export function resolvePackageUrl(file: string): string {
-  if (/^https?:\/\//.test(file)) return file
-  return downloadServer.baseUrl.replace(/\/+$/, '') + '/' + file.replace(/^\/+/, '')
-}
-
-export const apps: AppItem[] = [
+export const projects: ProjectItem[] = [
   {
     id: 'warpweft-scheduler',
     name: 'WarpWeft Scheduler',
@@ -84,9 +56,9 @@ export const apps: AppItem[] = [
     tagline: '单机与局域网小规模排课系统',
     description:
       '单机 / 局域网小规模排课系统。Electron + React 商务界面、本地 JSON 数据层、独立 Java 21 求解器；可选 Linux 服务端供多人共享。数据留在本机，工作区是可备份的单文件 JSON / ZIP；规则用中文句子式构建器表达，支持影响预览与「模拟放宽」试算。',
-    version: 'v0.1.0',
-    updatedAt: '2026-11-02',
-    size: '约 0.9–95 MB',
+    version: 'v0.1.2',
+    updatedAt: '2026-12-03',
+    size: '约 1–81 MB',
     platforms: ['Windows', 'Linux'],
     features: [
       '数据留在本机：不依赖云端，工作区可备份为单文件 JSON / ZIP',
@@ -100,37 +72,14 @@ export const apps: AppItem[] = [
     tags: ['Electron', 'React', 'Java 21', 'GPLv3'],
     links: [
       {
-        label: 'GitHub Releases',
-        url: 'https://github.com/Murchey/WarpWeft-Scheduler/releases',
-        type: 'github',
-      },
-      {
         label: 'Gitee Releases',
-        url: 'https://gitee.com/Murchey/WarpWeft-Scheduler/releases/',
+        url: 'https://gitee.com/Murchey/WarpWeft-Scheduler/releases/latest',
         type: 'gitee',
       },
-    ],
-    packages: [
       {
-        platform: 'Windows',
-        file: 'WarpWeft/WarpWeft Scheduler Setup 0.1.0.exe',
-        version: 'v0.1.0',
-        size: '约 95 MB',
-        sha256: 'd72416aaae89a99640bf003f75836a78041821e8a95808c68fd67eb4734278f6',
-      },
-      {
-        platform: 'Linux 服务端',
-        file: 'WarpWeft/warpweft-linux-server-0.1.0.tar.gz',
-        version: 'v0.1.0',
-        size: '约 3.2 MB',
-        sha256: '012ce54cef8221f586dcbaadfcf30859e9ad872643f64ccfc308143a28539b1e',
-      },
-      {
-        platform: 'Linux Web 版',
-        file: 'WarpWeft/warpweft-linux-webapp-0.1.0.tar.gz',
-        version: 'v0.1.0',
-        size: '约 0.9 MB',
-        sha256: '574d4564084173b12b643ddee08b2bee1c822a627a34d84b9fb1139579d9f5fe',
+        label: 'GitHub Releases',
+        url: 'https://github.com/Murchey/WarpWeft-Scheduler/releases/latest',
+        type: 'github',
       },
     ],
     repo: 'https://github.com/Murchey/WarpWeft-Scheduler',
@@ -142,8 +91,8 @@ export const apps: AppItem[] = [
     tagline: '微信聊天风格的角色扮演 AI 应用',
     description:
       '一款角色扮演类微信聊天风格的 Flutter Android 应用：内置多个角色，可与角色进行一对一沉浸式聊天，支持发送图片、合并转发、角色包导入导出与自动更新。纯 Cupertino（iOS 风格）UI，仅适配 Android。所有数据均可自行导入导出，用户拥有完全的数据控制权。',
-    version: 'v1.7.5',
-    updatedAt: '2026-11-02',
+    version: 'v1.7.7',
+    updatedAt: '2026-11-27',
     size: '约 26–28 MB',
     platforms: ['Android'],
     features: [
@@ -157,37 +106,14 @@ export const apps: AppItem[] = [
     tags: ['Flutter', 'AI', '角色扮演'],
     links: [
       {
-        label: 'GitHub Releases',
-        url: 'https://github.com/Murchey/AiChatApp/releases',
-        type: 'github',
-      },
-      {
         label: 'Gitee Releases',
-        url: 'https://gitee.com/Murchey/AiChatApp/releases',
+        url: 'https://gitee.com/Murchey/AiChatApp/releases/latest',
         type: 'gitee',
       },
-    ],
-    packages: [
       {
-        platform: 'Android · arm64-v8a',
-        file: 'AiChat/AiChat-V1.7.5-arm64-v8a.apk',
-        version: 'v1.7.5',
-        size: '约 27 MB',
-        sha256: '3f85dac15d8760e07b77cf27a32c8bb588c478ef54ff932a1a9053bb511f0c77',
-      },
-      {
-        platform: 'Android · armeabi-v7a',
-        file: 'AiChat/AiChat-V1.7.5-armeabi-v7a.apk',
-        version: 'v1.7.5',
-        size: '约 26 MB',
-        sha256: 'f51744691a5b64608dee4bd85292a494dd881a59803a6c327994c4337d50ae5b',
-      },
-      {
-        platform: 'Android · x86_64',
-        file: 'AiChat/AiChat-V1.7.5-x86_64.apk',
-        version: 'v1.7.5',
-        size: '约 28 MB',
-        sha256: '44a82765101e0674cdb9a5598810b5f1298c8bb31d7086d552d933f85cf567c1',
+        label: 'GitHub Releases',
+        url: 'https://github.com/Murchey/AiChatApp/releases/latest',
+        type: 'github',
       },
     ],
     repo: 'https://github.com/Murchey/AiChatApp',
@@ -199,8 +125,8 @@ export const apps: AppItem[] = [
     tagline: '记账与人情往来的 Android 记账本',
     description:
       '一款基于 Jetpack Compose 与 Material 3 的个人财务 Android 应用，支持深浅色主题、多币种管理、账单记录、分类统计、Excel 导入导出，并内置人情往来的礼金账本。提供纯本地的基础模式与接入 AI 分析的智能模式。',
-    version: 'v1.6.8',
-    updatedAt: '2026-11-02',
+    version: 'v1.7.2',
+    updatedAt: '2026-12-04',
     size: '约 31 MB',
     platforms: ['Android'],
     features: [
@@ -215,23 +141,14 @@ export const apps: AppItem[] = [
     tags: ['Kotlin', 'Jetpack Compose', 'Material 3'],
     links: [
       {
-        label: 'GitHub 仓库',
-        url: 'https://github.com/Murchey/inkqilin-ledger',
-        type: 'github',
-      },
-      {
         label: 'Gitee Releases',
-        url: 'https://gitee.com/Murchey/inkqinlin-ledger/releases',
+        url: 'https://gitee.com/Murchey/inkqinlin-ledger/releases/latest',
         type: 'gitee',
       },
-    ],
-    packages: [
       {
-        platform: 'Android',
-        file: 'InkQilin-ledger/InkQilin-ledgerV1.6.8.apk',
-        version: 'v1.6.8',
-        size: '约 31 MB',
-        sha256: '610e00c2a787642942e6fde79e26a4cdca25fd91041b3cd0c4a520ee1b199ce9',
+        label: 'GitHub Releases',
+        url: 'https://github.com/Murchey/inkqilin-ledger/releases/latest',
+        type: 'github',
       },
     ],
     repo: 'https://github.com/Murchey/inkqilin-ledger',
@@ -244,7 +161,7 @@ export const apps: AppItem[] = [
     description:
       'Android 优先的 Flutter / Cupertino 考勤客户端。支持离线登记、请假管理、考勤分统计与双通道通知；写通同步在保存后自动上传，也可随时手动同步。云端文件同步适配器仍在后续里程碑。',
     version: 'v1.0.3',
-    updatedAt: '2026-11-02',
+    updatedAt: '2026-10-20',
     size: '约 21–27 MB',
     platforms: ['Android'],
     features: [
@@ -260,36 +177,13 @@ export const apps: AppItem[] = [
     links: [
       {
         label: 'Gitee Releases',
-        url: 'https://gitee.com/Murchey/qingluan-attendance/releases',
+        url: 'https://gitee.com/Murchey/qingluan-attendance/releases/latest',
         type: 'gitee',
       },
       {
         label: 'GitHub Releases',
-        url: 'https://github.com/Murchey/Qingluan-attendance/releases',
+        url: 'https://github.com/Murchey/Qingluan-attendance/releases/latest',
         type: 'github',
-      },
-    ],
-    packages: [
-      {
-        platform: 'Android · arm64-v8a',
-        file: 'Qingluan-attendance/Qingluan-attendanceV1.0.3-arm64-v8a.apk',
-        version: 'v1.0.3',
-        size: '约 25 MB',
-        sha256: '418118a63bf61f24ad575d71e7e777e3fea6b39fc0154c445045fab9a9fd50e3',
-      },
-      {
-        platform: 'Android · armeabi-v7a',
-        file: 'Qingluan-attendance/Qingluan-attendanceV1.0.3-armeabi-v7a.apk',
-        version: 'v1.0.3',
-        size: '约 21 MB',
-        sha256: '17185f672b3750cf698e3cc7a03e9ba7fe629dbc2e6a62dba795cd402c3b7c79',
-      },
-      {
-        platform: 'Android · x86_64',
-        file: 'Qingluan-attendance/Qingluan-attendanceV1.0.3-x86_64.apk',
-        version: 'v1.0.3',
-        size: '约 27 MB',
-        sha256: '61d7b87c6421f8d3f10f1ad6f11e2d50b4bcea3a22f97c55795e851fedea622d',
       },
     ],
     repo: 'https://github.com/Murchey/Qingluan-attendance',
@@ -301,9 +195,9 @@ export const apps: AppItem[] = [
     tagline: '五笔与拼音输入法的 Gboard 风格个性化分支',
     description:
       '基于 Rime 引擎的 Android 输入法，同时支持五笔与拼音。这是 Xime 的个人分支，围绕 Gboard 与 fcitx5-android 的使用习惯重做输入体验：Gboard 风格候选栏与主题、内置八元语法模型、FUTO Swipe 滑动输入、Google 风格设置页、可自定义的底部嵌入式工具条与剪贴板管理，并支持对象存储同步备份。',
-    version: '1.1.7',
-    updatedAt: '2026-11-14',
-    size: '约 53–61 MB',
+    version: 'v1.3.0',
+    updatedAt: '2026-12-06',
+    size: '约 63 MB',
     platforms: ['Android'],
     features: [
       '五笔与拼音输入，支持全键盘、T9 拼音、数字与符号面板',
@@ -322,36 +216,13 @@ export const apps: AppItem[] = [
     links: [
       {
         label: 'Gitee Releases',
-        url: 'https://gitee.com/Murchey/Xime-Gboardlike/releases',
+        url: 'https://gitee.com/Murchey/Xime-Gboardlike/releases/latest',
         type: 'gitee',
       },
       {
         label: 'GitHub Releases',
-        url: 'https://github.com/Murchey/Xime-Gboardlike/releases',
+        url: 'https://github.com/Murchey/Xime-Gboardlike/releases/latest',
         type: 'github',
-      },
-    ],
-    packages: [
-      {
-        platform: 'Android · arm64-v8a',
-        file: 'XimeGboard/XimeGboard-1.1.7-arm64-v8a.apk',
-        version: '1.1.7',
-        size: '约 58 MB',
-        sha256: 'c5182adec0e53415c146d40e30c8016ca2ec77a7e615fc8d8b85ffba9bebf3fe',
-      },
-      {
-        platform: 'Android · armeabi-v7a',
-        file: 'XimeGboard/XimeGboard-1.1.7-armeabi-v7a.apk',
-        version: '1.1.7',
-        size: '约 53 MB',
-        sha256: '1b0faac350db3e3ce636fc79ce2ff8e5827542235ca7309607f674b663ed1dce',
-      },
-      {
-        platform: 'Android · x86_64',
-        file: 'XimeGboard/XimeGboard-1.1.7-x86_64.apk',
-        version: '1.1.7',
-        size: '约 61 MB',
-        sha256: '9b42eb0df97c71c45368d5ed5b573981b0ae6e2e15ea472ab0ae1d4d7633f148',
       },
     ],
     repo: 'https://github.com/Murchey/Xime-Gboardlike',
@@ -363,9 +234,9 @@ export const apps: AppItem[] = [
     tagline: '以阅读为核心的本地电子书应用',
     description:
       '一个安静的「数字书房」：以阅读为核心的本地电子书应用，Cupertino-first，数据只存在于本机。支持 EPUB / MOBI / TXT 导入、上下滚动与左右翻页、目录全文搜索、划线笔记与本地 Markdown 写作。',
-    version: 'v1.0.15',
-    updatedAt: '2026-11-02',
-    size: '约 21–24 MB',
+    version: 'v1.1.0',
+    updatedAt: '2026-11-22',
+    size: '约 26–29 MB',
     platforms: ['Android'],
     features: [
       '书库：EPUB / MOBI / TXT 导入，三列网格书架，自定义文件夹与自定义封面',
@@ -379,39 +250,57 @@ export const apps: AppItem[] = [
     tags: ['Flutter', '电子书', '本地优先'],
     links: [
       {
-        label: 'GitHub Releases',
-        url: 'https://github.com/Niriko-mu/Vellum/releases',
-        type: 'github',
-      },
-      {
         label: 'Gitee Releases',
-        url: 'https://gitee.com/Murchey/vellum/releases',
+        url: 'https://gitee.com/Murchey/vellum/releases/latest',
         type: 'gitee',
       },
-    ],
-    packages: [
       {
-        platform: 'Android · arm64-v8a',
-        file: 'Vellum/Vellum-V1.0.15-arm64-v8a.apk',
-        version: 'v1.0.15',
-        size: '约 23 MB',
-        sha256: '68c94b43d0035dfdd92219357a0492c5f5487130f28a367c946213c9a89f4b16',
-      },
-      {
-        platform: 'Android · armeabi-v7a',
-        file: 'Vellum/Vellum-V1.0.15-armeabi-v7a.apk',
-        version: 'v1.0.15',
-        size: '约 21 MB',
-        sha256: '74647563164a0b1dc523b913c62e972fbabc14e3447d788075064c7b66ff4337',
-      },
-      {
-        platform: 'Android · x86_64',
-        file: 'Vellum/Vellum-V1.0.15-x86_64.apk',
-        version: 'v1.0.15',
-        size: '约 24 MB',
-        sha256: 'c367d8874aa80cd8c944e9f4a7aeeae34337a7d6333df51dc98d32fad49d1ba3',
+        label: 'GitHub Releases',
+        url: 'https://github.com/Niriko-mu/Vellum/releases/latest',
+        type: 'github',
       },
     ],
     repo: 'https://github.com/Niriko-mu/Vellum',
   },
-]
+  {
+    id: 'endfieldime',
+    name: 'EndfieldIME · 终末地输入法',
+    icon: '⌨️',
+    tagline: '基于小狼毫的终末地风格 Windows 输入法',
+    description:
+      '基于小狼毫 Weasel 与 Rime 的 Windows 输入法，按 endfield-ui 规范设计候选窗，不使用游戏素材。设计理念是简洁可靠、开箱即用、配置方便：安装器内置方案选择与部署进度，程序文件与用户数据分开存放，设置中心按原生规范重做，同时保留 Rime 完整的方案与词库生态。',
+    version: 'v1.0.1',
+    updatedAt: '2026-12-06',
+    size: '约 22 MB',
+    platforms: ['Windows'],
+    features: [
+      '终末地风格候选窗：按 endfield-ui 规范绘制，不使用任何游戏素材',
+      '开箱即用：安装器内置方案选择与部署进度窗口，装完即可输入',
+      '程序与用户数据分离：程序装在 Program Files，数据默认放在「文档\EndfieldIME」',
+      '支持静默安装：`WeaselSetup.exe /si`、`/si-ui`、`/userdir:<dir>` 便于批量部署',
+      '任务栏中／英状态图标随输入状态同步变化，右键即可打开输入法设定与输入统计',
+      'F4 打开 Rime 方案选单，随时切换输入方案与方案选项',
+      '手动改完配置后可从任务栏图标「重新部署」，无需重启',
+      '沿用 Rime 生态：输入方案、词库、定制指南全部通用（GPLv3）',
+    ],
+    tags: ['C++', 'Rime', 'Windows', 'GPLv3'],
+    links: [
+      {
+        label: 'Gitee Releases',
+        url: 'https://gitee.com/Murchey/EndfieldIME/releases/latest',
+        type: 'gitee',
+      },
+      {
+        label: 'GitHub Releases',
+        url: 'https://github.com/Murchey/EndfieldIME/releases/latest',
+        type: 'github',
+      },
+    ],
+    repo: 'https://github.com/Murchey/EndfieldIME',
+  },
+];
+
+/** 按 id 查找项目。 */
+export function findProject(id: string): ProjectItem | undefined {
+  return projects.find((project) => project.id === id)
+}

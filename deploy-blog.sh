@@ -2,7 +2,7 @@
 set -euo pipefail
 cd /home/ubuntu/murchey-blog
 if [[ ${1:-} == --update ]]; then
-  git pull --ff-only origin main
+  git pull --ff-only
 fi
 # Keep upstream versions and integrity hashes; only change download origins.
 lock_backup=$(mktemp)

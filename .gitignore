@@ -11,6 +11,9 @@ ui-ux-pro-max-skill/
 # 备案号（只保存在本机/服务器，不进仓库）
 beian.json
 
+# 博客文章内容（只保存在本机/服务器，不进仓库）
+src/data/*.md
+
 # Environment variables
 .env
 .env.local

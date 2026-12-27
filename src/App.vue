@@ -6,7 +6,7 @@ import Footer from '@/components/Footer.vue'
 <template>
   <div class="flex min-h-screen flex-col bg-background text-foreground">
     <Navbar />
-    <main class="flex-1 pt-14">
+    <main class="flex-1">
       <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
           <component :is="Component" />
@@ -20,7 +20,7 @@ import Footer from '@/components/Footer.vue'
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.18s ease;
 }
 .fade-enter-from,
 .fade-leave-to {

@@ -9,21 +9,6 @@ const router = createRouter({
       component: () => import('@/views/Home.vue')
     },
     {
-      path: '/projects',
-      name: 'Projects',
-      component: () => import('@/views/Projects.vue')
-    },
-    {
-      path: '/downloads',
-      name: 'Downloads',
-      component: () => import('@/views/Downloads.vue')
-    },
-    {
-      path: '/app/:id',
-      name: 'AppDetail',
-      component: () => import('@/views/AppDetail.vue')
-    },
-    {
       path: '/articles',
       name: 'Articles',
       component: () => import('@/views/Articles.vue')
@@ -34,20 +19,43 @@ const router = createRouter({
       component: () => import('@/views/ArticleDetail.vue')
     },
     {
+      path: '/projects',
+      name: 'Projects',
+      component: () => import('@/views/Projects.vue')
+    },
+    {
+      path: '/projects/:id',
+      name: 'ProjectDetail',
+      component: () => import('@/views/ProjectDetail.vue')
+    },
+    {
       path: '/about',
       name: 'About',
       component: () => import('@/views/About.vue')
     },
-    {
-      path: '/contact',
-      name: 'Contact',
-      component: () => import('@/views/Contact.vue')
-    }
+    { path: '/downloads', redirect: '/projects' },
+    { path: '/app/:id', redirect: (to) => `/projects/${to.params.id}` },
+    { path: '/contact', redirect: '/about' },
+    { path: '/:pathMatch(.*)*', redirect: '/' }
   ],
-  scrollBehavior(_to, _from, savedPosition) {
+  scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition
+    if (to.hash) return
     return { top: 0 }
   }
+})
+
+router.afterEach((to) => {
+  const titles: Record<string, string> = {
+    Home: 'Murchey · 文章与项目',
+    Articles: '文章 · Murchey',
+    Projects: '项目 · Murchey',
+    About: '关于 · Murchey',
+    ArticleDetail: '文章 · Murchey',
+    ProjectDetail: '项目 · Murchey',
+  }
+  const name = typeof to.name === 'string' ? to.name : ''
+  document.title = titles[name] ?? 'Murchey · 文章与项目'
 })
 
 export default router
