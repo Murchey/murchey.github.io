@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Moon, Sun, Menu, X, Github } from 'lucide-vue-next'
+import { colorMode, toggleTheme } from '@/lib/theme'
 
 const route = useRoute()
 const mobileMenuOpen = ref(false)
-const isDark = ref(false)
+const isDark = computed(() => colorMode.value === 'dark')
 
 const navItems = [
   { name: '首页', path: '/' },
   { name: '文章', path: '/articles' },
   { name: '项目', path: '/projects' },
+  { name: '文档', path: '/docs' },
   { name: '关于', path: '/about' },
 ]
 
@@ -19,19 +21,9 @@ function isActive(path: string) {
   return route.path === path || route.path.startsWith(`${path}/`)
 }
 
-function toggleDark() {
-  isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
-}
-
 function closeMobile() {
   mobileMenuOpen.value = false
 }
-
-onMounted(() => {
-  isDark.value = document.documentElement.classList.contains('dark')
-})
 
 watch(
   () => route.fullPath,
@@ -80,7 +72,13 @@ onUnmounted(() => {
           <Github class="h-4 w-4" />
         </a>
 
-        <button class="icon-btn" type="button" aria-label="切换深色模式" @click="toggleDark">
+        <button
+          class="icon-btn"
+          type="button"
+          :aria-label="isDark ? '切换为浅色模式' : '切换为深色模式'"
+          :title="isDark ? '切换为浅色模式' : '切换为深色模式'"
+          @click="toggleTheme"
+        >
           <Sun v-if="isDark" class="h-4 w-4" />
           <Moon v-else class="h-4 w-4" />
         </button>

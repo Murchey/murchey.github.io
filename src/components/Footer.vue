@@ -10,6 +10,7 @@ const icpPolice = __ICP_POLICE__
 const links = [
   { name: '文章', path: '/articles' },
   { name: '项目', path: '/projects' },
+  { name: '文档', path: '/docs' },
   { name: '关于', path: '/about' },
 ]
 

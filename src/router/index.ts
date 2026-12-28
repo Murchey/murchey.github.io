@@ -29,6 +29,16 @@ const router = createRouter({
       component: () => import('@/views/ProjectDetail.vue')
     },
     {
+      path: '/docs',
+      name: 'Docs',
+      component: () => import('@/views/Docs.vue')
+    },
+    {
+      path: '/docs/:id/:page?',
+      name: 'DocDetail',
+      component: () => import('@/views/DocDetail.vue')
+    },
+    {
       path: '/about',
       name: 'About',
       component: () => import('@/views/About.vue')
@@ -50,9 +60,11 @@ router.afterEach((to) => {
     Home: 'Murchey · 文章与项目',
     Articles: '文章 · Murchey',
     Projects: '项目 · Murchey',
+    Docs: '文档 · Murchey',
     About: '关于 · Murchey',
     ArticleDetail: '文章 · Murchey',
     ProjectDetail: '项目 · Murchey',
+    DocDetail: '文档 · Murchey',
   }
   const name = typeof to.name === 'string' ? to.name : ''
   document.title = titles[name] ?? 'Murchey · 文章与项目'

@@ -1,10 +1,31 @@
 import { marked } from 'marked'
 
 /**
- * 应用 README 的渲染支持。
+ * 应用 README 与 Wiki 文档的渲染支持。
  * README 以 Markdown 源文件放在 src/data/readmes/<应用 id>.md，
+ * Wiki 附加页面放在 src/data/docs/<应用 id>/<slug>.md，
  * 构建期打包进站点，运行时不依赖网络。
  */
+
+export interface ReadmeTocItem {
+  id: string
+  text: string
+  depth: number
+}
+
+export interface ReadmeDoc {
+  html: string
+  toc: ReadmeTocItem[]
+}
+
+export interface RenderMarkdownOptions {
+  /** 项目仓库地址，用于把 README 的相对图片/链接改写到 GitHub。 */
+  repo?: string
+  /** Wiki 页面的静态资源根路径，如 `/docs/endfieldime/`。 */
+  assetBase?: string
+  /** Wiki 页面路由根路径，如 `/docs/endfieldime/`，用于改写 `.md` 站内链接。 */
+  pageBase?: string
+}
 
 const modules = import.meta.glob<string>('./readmes/*.md', {
   query: '?raw',
@@ -44,20 +65,29 @@ function decodeEntities(text: string): string {
 }
 
 /**
- * 给标题注入 GitHub 兼容的 id，让 README 里的页内目录链接能跳转。
+ * 给标题注入 GitHub 兼容的 id，让 README 里的页内目录链接能跳转，
+ * 同时提取 h2–h4 作为文档页的本页目录。
  * 直接后处理 HTML，避开 marked 各版本渲染器 API 的差异。
  */
-function addHeadingIds(html: string): string {
+function addHeadingIds(html: string): ReadmeDoc {
   const seen = new Map<string, number>()
-  return html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (_all, depth, inner) => {
-    const label = decodeEntities(inner.replace(/<[^>]+>/g, ''))
+  const toc: ReadmeTocItem[] = []
+
+  const result = html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (_all, depthStr, inner) => {
+    const depth = Number(depthStr)
+    const label = decodeEntities(inner.replace(/<[^>]+>/g, '')).trim()
     let slug = slugify(label)
     if (!slug) return `<h${depth}>${inner}</h${depth}>`
     const count = seen.get(slug) ?? 0
     seen.set(slug, count + 1)
     if (count > 0) slug = `${slug}-${count}`
+    if (depth >= 2 && depth <= 4 && label) {
+      toc.push({ id: slug, text: label, depth })
+    }
     return `<h${depth} id="${slug}">${inner}</h${depth}>`
   })
+
+  return { html: result, toc }
 }
 
 /**
@@ -78,10 +108,53 @@ function rewriteRelativeUrls(html: string, repo?: string): string {
     .replace(/href="(?!https?:|data:|\/\/|#|mailto:)([^"]+)"/g, (_all, p) => `href="${blobBase}${norm(p)}"`)
 }
 
+/**
+ * 改写 Wiki 页面里的相对资源与站内 Markdown 链接：
+ * - `./images/a.png` → `/docs/<项目>/images/a.png`
+ * - `./install.md` / `install.md` → `#/docs/<项目>/install`
+ * - `./index.md` → `#/docs/<项目>`
+ */
+function rewriteWikiUrls(html: string, assetBase: string, pageBase: string): string {
+  const assetRoot = assetBase.replace(/\/?$/, '/')
+  const pageRoot = pageBase.replace(/\/?$/, '/')
+
+  return html
+    .replace(/src="(?!https?:|data:|\/\/|\/)([^"]+)"/g, (_all, p) => {
+      return `src="${assetRoot}${p.replace(/^\.\//, '')}"`
+    })
+    .replace(/href="(?!https?:|data:|\/\/|#|mailto:)([^"]+)"/g, (_all, p) => {
+      const clean = p.replace(/^\.\//, '')
+      if (/\.(md|markdown)$/i.test(clean)) {
+        const slug = clean.replace(/\.(md|markdown)$/i, '').replace(/^\/+/, '')
+        if (slug === 'index' || slug.toUpperCase() === 'README') {
+          return `href="#${pageRoot.replace(/\/$/, '')}"`
+        }
+        return `href="#${pageRoot}${slug}"`
+      }
+      return `href="${assetRoot}${clean}"`
+    })
+}
+
+/** 渲染 Markdown 文档并提取本页目录。 */
+export function renderMarkdown(source: string, options: RenderMarkdownOptions = {}): ReadmeDoc {
+  const html = marked(source) as string
+  const { html: withIds, toc } = addHeadingIds(html)
+  let output = withIds
+  if (options.repo) output = rewriteRelativeUrls(output, options.repo)
+  if (options.assetBase && options.pageBase) {
+    output = rewriteWikiUrls(output, options.assetBase, options.pageBase)
+  }
+  return { html: output, toc }
+}
+
+/** 渲染 README 并提取本页目录。 */
+export function getReadmeDoc(id: string, repo?: string): ReadmeDoc {
+  const source = getReadmeSource(id)
+  if (!source) return { html: '', toc: [] }
+  return renderMarkdown(source, { repo })
+}
+
 /** 渲染成 HTML；repo 用于把相对图片/链接改写到 GitHub。 */
 export function getReadmeHtml(id: string, repo?: string): string {
-  const source = getReadmeSource(id)
-  if (!source) return ''
-  const html = marked(source) as string
-  return rewriteRelativeUrls(addHeadingIds(html), repo)
+  return getReadmeDoc(id, repo).html
 }

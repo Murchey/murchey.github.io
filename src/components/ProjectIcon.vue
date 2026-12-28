@@ -10,7 +10,9 @@ import {
   Box,
 } from 'lucide-vue-next'
 
-const props = defineProps<{ id: string }>()
+const props = withDefaults(defineProps<{ id: string; size?: 'sm' | 'md' | 'lg' }>(), {
+  size: 'md',
+})
 
 const icons: Record<string, Component> = {
   'warpweft-scheduler': CalendarDays,
@@ -23,8 +25,16 @@ const icons: Record<string, Component> = {
 }
 
 const icon = computed(() => icons[props.id] ?? Box)
+const sizeClass = computed(
+  () =>
+    ({
+      sm: 'h-3.5 w-3.5',
+      md: 'h-5 w-5',
+      lg: 'h-6 w-6',
+    })[props.size]
+)
 </script>
 
 <template>
-  <component :is="icon" class="h-5 w-5" />
+  <component :is="icon" :class="sizeClass" />
 </template>

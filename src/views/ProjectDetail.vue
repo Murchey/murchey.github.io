@@ -6,6 +6,8 @@ import { getReadmeHtml } from '@/data/readmes'
 import ProjectIcon from '@/components/ProjectIcon.vue'
 import {
   ArrowLeft,
+  ArrowRight,
+  BookOpen,
   Github,
   Globe,
   Calendar,
@@ -137,6 +139,14 @@ function onReadmeClick(event: MouseEvent) {
             <Github class="h-4 w-4" />
             源码仓库
           </a>
+          <router-link
+            v-if="readmeHtml"
+            :to="`/docs/${project.id}`"
+            class="btn btn-outline"
+          >
+            <BookOpen class="h-4 w-4" />
+            打开项目 Wiki
+          </router-link>
         </div>
       </header>
 
@@ -160,9 +170,19 @@ function onReadmeClick(event: MouseEvent) {
       </section>
 
       <section class="mt-12">
-        <div class="border-b border-border pb-4">
-          <p class="eyebrow">Documentation</p>
-          <h2 class="mt-2 text-xl font-bold tracking-tight text-foreground md:text-2xl">项目文档</h2>
+        <div class="flex items-end justify-between gap-4 border-b border-border pb-4">
+          <div>
+            <p class="eyebrow">Documentation</p>
+            <h2 class="mt-2 text-xl font-bold tracking-tight text-foreground md:text-2xl">项目文档</h2>
+          </div>
+          <router-link
+            v-if="readmeHtml"
+            :to="`/docs/${project.id}`"
+            class="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-foreground"
+          >
+            项目 Wiki
+            <ArrowRight class="h-3.5 w-3.5" />
+          </router-link>
         </div>
         <div class="card mt-6 p-5 md:p-8">
           <div
